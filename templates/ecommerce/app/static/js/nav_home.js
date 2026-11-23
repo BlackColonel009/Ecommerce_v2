@@ -2,49 +2,42 @@
 // L'animation existante est affichée uniquement pendant le chargement réel de la page.
 (function initNtPageLoader() {
     const showLoader = () => {
+        // L'accueil reste immédiatement visible : il ne doit pas attendre les
+        // images, appels API ou composants secondaires avant le premier rendu.
+        if (document.body?.classList.contains('home-modern')) return;
         if (document.getElementById('nt-page-loader')) return;
 
-        const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        // L'accueil utilise le même indicateur discret que les autres pages.
-        // Le GIF plein écran n'est plus affiché au rechargement.
-        const isHomePage = false;
         const loader = document.createElement('div');
         loader.id = 'nt-page-loader';
-        loader.className = `nt-page-loader ${isHomePage ? 'nt-page-loader--home' : 'nt-page-loader--compact'}`;
+        loader.className = 'nt-page-loader';
+        // Dimensions garanties avant le premier rendu : aucune image ne peut
+        // donc être brièvement interprétée comme un visuel plein écran.
+        loader.style.cssText = 'align-items:center;background:#fff;border-radius:50%;bottom:24px;box-shadow:0 8px 22px rgba(0,0,0,.12);display:flex;height:64px;justify-content:center;left:50%;overflow:hidden;pointer-events:none;position:fixed;transform:translateX(-50%);width:64px;z-index:2147483647;';
         loader.setAttribute('role', 'status');
         loader.setAttribute('aria-label', 'Chargement de New Technologies');
         loader.innerHTML = `
-            <img class="nt-page-loader__visual" src="${prefersReducedMotion ? '/static/img/logo/LOGO-NT.png' : '/static/img/logo/turn.gif'}" alt="" aria-hidden="true">
+            <img class="nt-page-loader__visual" src="/static/img/favicon.png" alt="" aria-hidden="true">
             <span class="sr-only">Chargement en cours…</span>
         `;
 
         const style = document.createElement('style');
         style.id = 'nt-page-loader-style';
         style.textContent = `
-            .nt-page-loader { align-items:center; background:#000; display:flex; inset:0; justify-content:center; opacity:1; overflow:hidden; pointer-events:none; position:fixed; transition:opacity .38s ease, visibility 0s linear .38s; visibility:visible; z-index:2147483647; }
-            .nt-page-loader__visual { display:block; height:100%; max-width:none; object-fit:cover; width:100%; }
-            .nt-page-loader--home { background:rgba(0,0,0,.88); backdrop-filter:blur(3px); }
-            .nt-page-loader--home .nt-page-loader__visual { height:auto; max-height:min(78vh,720px); max-width:min(92vw,1280px); object-fit:contain; width:auto; }
-            .nt-page-loader--compact { background:transparent; border-radius:50%; bottom:24px; box-shadow:0 10px 28px rgba(0,0,0,.28); height:92px; inset:auto auto 24px 50%; pointer-events:none; transform:translateX(-50%); width:92px; }
-            .nt-page-loader--compact .nt-page-loader__visual { height:100%; object-fit:cover; width:100%; }
+            .nt-page-loader { align-items:center; background:#fff; border:2px solid rgba(237,0,18,.16); border-radius:50%; bottom:24px; box-shadow:0 8px 22px rgba(0,0,0,.12); display:flex; height:64px; justify-content:center; left:50%; opacity:1; overflow:hidden; pointer-events:none; position:fixed; transform:translateX(-50%); transition:opacity .28s ease, visibility 0s linear .28s; visibility:visible; width:64px; z-index:2147483647; }
+            .nt-page-loader__visual { display:block; height:34px !important; max-height:34px !important; max-width:34px !important; object-fit:contain !important; position:relative; width:34px !important; z-index:1; }
             .nt-page-loader.is-leaving { opacity:0; pointer-events:none; visibility:hidden; }
-            @media (max-width:575.98px) { .nt-page-loader--home .nt-page-loader__visual { max-height:52vh; max-width:90vw; } .nt-page-loader--compact { bottom:16px; height:76px; width:76px; } }
-            @media (prefers-reduced-motion: reduce) { .nt-page-loader { transition:none; } .nt-page-loader--home .nt-page-loader__visual { height:auto; max-height:150px; max-width:72vw; object-fit:contain; width:auto; } .nt-page-loader--compact .nt-page-loader__visual { object-fit:contain; } }
+            @media (max-width:575.98px) { .nt-page-loader { bottom:16px; height:58px; width:58px; } }
+            @media (prefers-reduced-motion: reduce) { .nt-page-loader { transition:none; } }
         `;
         document.head.appendChild(style);
         document.body.appendChild(loader);
-        // Une fois le loader de l'accueil visible, le voile translucide peut
-        // laisser apparaître délicatement la page en arrière-plan.
-        if (isHomePage) window.__ntPageLoaderBoot?.reveal?.();
-
         const startedAt = Date.now();
         let hidden = false;
         const hideLoader = () => {
             if (hidden) return;
             hidden = true;
             const elapsed = Date.now() - startedAt;
-            const minimumDisplayTime = isHomePage ? 700 : 0;
-            const wait = Math.max(0, minimumDisplayTime - elapsed);
+            const wait = Math.max(0, 180 - elapsed);
             window.setTimeout(() => {
                 // Le bootstrap exécuté dans le <head> peut maintenant révéler
                 // la page, sous le fondu du loader : aucun flash de contenu.
@@ -63,7 +56,7 @@
             window.addEventListener('load', hideLoader, { once: true });
             // Les pages secondaires restent couvertes jusqu'au chargement
             // complet. Cette valeur ne sert que si une ressource est bloquée.
-            window.setTimeout(hideLoader, isHomePage ? 10000 : 45000);
+            window.setTimeout(hideLoader, 45000);
         }
     };
 
@@ -133,17 +126,28 @@ async function loadCartNav() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-    await loadComponentByClass("nav-container", "/nav", reInitUI);
-    await loadComponentByClass("auth-container", "/auth", reInitUI);
+    // Les fragments sont indépendants : les charger ensemble réduit fortement
+    // le temps d'attente sur les connexions mobiles lentes.
+    await Promise.all([
+        loadComponentByClass("nav-container", "/nav", reInitUI),
+        loadComponentByClass("auth-container", "/auth", reInitUI),
+        loadComponentByClass("search-container", "/search", reInitUI),
+        loadComponentByClass("mobile-menu-container", "/mobile-menu", reInitUI)
+    ]);
 
-    await loadComponentByClass("search-container", "/search", reInitUI);
-    await loadComponentByClass("mobile-menu-container", "/mobile-menu", reInitUI);
     if (typeof window.refreshNavigationBadges === "function") {
         await window.refreshNavigationBadges();
     } else {
         await loadCartNav();
     }
 
-    await loadComponentByClass("footer-container", "/footer");
+    // Le footer est hors écran au premier affichage : il vient ensuite sans
+    // concurrencer l'accueil et la navigation.
+    const loadFooterWhenIdle = () => loadComponentByClass("footer-container", "/footer");
+    if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(loadFooterWhenIdle, { timeout: 1500 });
+    } else {
+        window.setTimeout(loadFooterWhenIdle, 350);
+    }
 });
 
