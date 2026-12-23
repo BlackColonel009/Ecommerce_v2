@@ -23,6 +23,7 @@ techvenv/
 *.backup
 *.dump
 *.sql
+!CREATE_HOMEPAGE_THEMES.sql
 *.sqlite
 *.sqlite3
 

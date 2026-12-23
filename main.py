@@ -84,6 +84,8 @@ app.include_router(review.router)
 app.include_router(newsletter.router)
 app.include_router(graph_W_F.router)
 app.include_router(blog.router)
+from routes import homepage_themes
+app.include_router(homepage_themes.router)
 app.include_router(software.router)
 
 

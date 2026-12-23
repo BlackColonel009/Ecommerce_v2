@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thèmes de l’accueil | New Technologies</title>
+<link href="/static/vendor/fontawesome-free/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700,800" rel="stylesheet"><link href="/static/css/sb-admin-2.min.css" rel="stylesheet"><link href="/static/css/dashboard-modern.css" rel="stylesheet"><link href="/static/css/blog-admin.css" rel="stylesheet"><link rel="icon" type="image/png" href="/static/img/favicon.png">
+</head><body id="page-top"><div id="wrapper"><ul class="nav-container navbar-nav bg-gradient-danger sidebar sidebar-dark accordion" id="accordionSidebar"></ul><div id="content-wrapper" class="d-flex flex-column"><div id="content"><nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow topnav-container"></nav>
+<main class="container-fluid nt-blog-admin">
+<h1>Thèmes de l’accueil</h1>
+<p>Heure de Lomé · À l’heure de fin, le thème suivant prend le relais ou l’accueil original revient.</p>
+<form id="planning"><div class="row" id="cards"></div>
+<button disabled class="btn btn-danger">Enregistrer le calendrier</button>
+<button type="button" class="btn btn-light" id="disable">Désactiver les deux thèmes</button>
+<p role="status" id="notice" class="mt-3">Chargement…</p></form></main></div></div></div>
+<script src="/static/js/config.js"></script><script src="/static/js/nav.js"></script>
+<script src="/static/vendor/jquery/jquery.min.js"></script><script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+(async () => {
+ const form=document.querySelector('#planning'), notice=document.querySelector('#notice');
+ const url=window.API_BASE+'/homepage-themes';
+ const date=s=>new Date(s).toISOString().slice(0,16);
+ try {
+ const response=await fetch(url);
+ if(!response.ok) throw Error();
+ const {themes,now}=await response.json();
+ if(themes.length!==2) throw Error();
+ for(const t of themes){
+ const x=t.theme==='christmas';
+ const box=document.createElement('section');
+ box.className='col-xl-6 mb-4';
+ box.innerHTML=`<div class="card shadow overflow-hidden">
+ <header class="p-4" style="color:#ffdf87;background:linear-gradient(120deg,#151418,${x?'#a20c20':'#59401a'})">
+ <h2 class="h4 font-weight-bold">${x?'❄ Noël 2026':'✦ Nouvel An 2027'}</h2>
+ <span class="state"></span></header><div class="card-body">
+ <label class="w-100">Message<input required maxlength="120" class="form-control msg"></label>
+ <label class="w-100">Début<input required type="datetime-local" class="form-control start"></label>
+ <label class="w-100">Fin (exclue)<input required type="datetime-local" class="form-control end"></label>
+ <label class="mr-3"><input type="checkbox" class="enabled"> Activer</label>
+ <label><input type="checkbox" class="anim"> Animations</label>
+ <a class="d-block preview" target="_blank" rel="noopener">Aperçu enregistré ↗</a></div></div>`;
+ const q=c=>box.querySelector('.'+c);
+ q('state').textContent=!t.enabled?'Désactivé':Date.parse(now)<Date.parse(t.starts_at)?'Programmé':Date.parse(now)<Date.parse(t.ends_at)?'En cours':'Terminé';
+ q('preview').href=window.STOREFRONT_BASE+'/#preview-'+t.theme;
+ q('msg').value=t.message;q('start').value=date(t.starts_at);q('end').value=date(t.ends_at);
+ q('enabled').checked=t.enabled;q('anim').checked=t.animations;
+ box.read=()=>({theme:t.theme,message:q('msg').value.trim(),starts_at:q('start').value+'Z',ends_at:q('end').value+'Z',enabled:q('enabled').checked,animations:q('anim').checked});
+ form.querySelector('#cards').append(box);
+ }
+ notice.textContent='';
+ form.querySelector('button').disabled=false;
+ document.querySelector('#disable').onclick=()=>{form.querySelectorAll('.enabled').forEach(i=>i.checked=false);notice.textContent='Enregistrez pour revenir au thème original.'};
+ form.onsubmit=async e=>{
+ e.preventDefault();
+ try{
+ const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('access_token')},body:JSON.stringify([...form.querySelectorAll('section')].map(b=>b.read()))});
+ if(!r.ok){const d=(await r.json()).detail;notice.textContent=typeof d==='string'?d:'Vérifiez les champs.';return}
+ location.reload();
+ }catch{notice.textContent='Enregistrement impossible.'}
+ };
+ }catch{notice.textContent='Calendrier inaccessible. Vérifiez l’API et le script SQL.'}
+})();
+</script></body></html>

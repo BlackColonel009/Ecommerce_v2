@@ -215,6 +215,11 @@ def index(request: Request):
 def blog_manage(request: Request):
     return templates.TemplateResponse("blog_manage.html", {"request": request})
 
+@app.get("/homepage-themes", response_class=HTMLResponse)
+def homepage_themes(request: Request):
+    return templates.TemplateResponse("homepage-themes.html", {"request": request})
+
+
 @app.get("/software_manage", response_class=HTMLResponse)
 def software_manage(request: Request):
     return templates.TemplateResponse("software_manage.html", {"request": request})

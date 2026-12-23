@@ -1,0 +1,15 @@
+[data-fete=christmas]{--wine:#a80822;--light:#ffe49b;--ornament:"❄"}
+[data-fete=newyear]{--wine:#302345;--light:#ffce60;--ornament:"✦"}
+.nt-fete{display:flex;align-items:center;justify-content:center;gap:1rem;padding:16px 4%;text-align:center;color:var(--light);background:radial-gradient(ellipse at top,var(--wine),#130f16 95%);border-bottom:2px solid var(--light);font:600 clamp(18px,2.4vw,32px)/1.2 Georgia,serif}
+.nt-fete:before,.nt-fete:after,[data-fete] h2:before{content:var(--ornament);color:#e7b046;margin-right:.35em}
+.nt-fete small{font:600 14px/1.5 system-ui;color:white}
+[data-fete] .nt-hero{box-shadow:inset 0 0 90px var(--wine)}
+[data-fete] .nt-hero:after{content:"";position:absolute;inset:0 0 auto;height:24px;pointer-events:none;z-index:3;background:radial-gradient(circle at 10px 5px,var(--light) 3px,transparent 4px),radial-gradient(circle at 34px 9px,#ef3944 3px,transparent 4px);background-size:48px 24px;filter:drop-shadow(0 1px 5px #ffd263)}
+[data-fete=newyear] .nt-hero:after{background:linear-gradient(90deg,transparent,#ffda77,transparent);height:3px}
+.nt-flakes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:900;color:white;text-shadow:0 1px 4px #607898}
+.nt-flakes i{position:absolute;top:-30px;font-style:normal;opacity:.75;animation:ntSnow linear infinite}
+[data-fete=newyear] .nt-flakes{color:#edb436;text-shadow:0 0 6px #ffdb88}
+[data-fete=newyear] .nt-flakes i{animation-direction:reverse}
+@keyframes ntSnow{50%{transform:translate(26px,52vh) rotate(100deg)}100%{transform:translate(-10px,calc(100vh + 50px)) rotate(240deg)}}
+@media(max-width:650px){.nt-fete{flex-wrap:wrap;gap:5px}.nt-fete small{width:100%}.nt-fete:before,.nt-fete:after{display:none}}
+@media(prefers-reduced-motion:reduce){.nt-flakes{display:none}}

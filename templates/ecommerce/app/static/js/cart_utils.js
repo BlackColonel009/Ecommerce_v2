@@ -205,7 +205,11 @@ document.addEventListener("DOMContentLoaded", refreshNavigationBadges);
 
     // L'API fournit stock_quantity comme valeur consolidée des variantes.
     // Il doit être prioritaire sur un éventuel inventaire générique ancien.
-    return numericStock(product.stock_quantity ?? product.inventory?.quantity ?? product.stock);
+    const consolidated = numericStock(product.stock_quantity);
+    if (consolidated !== null) return consolidated;
+    // Un inventaire parent vide ne décrit pas le stock des variantes.
+    if (product.has_variants || Number(product.variants_count) > 0) return null;
+    return numericStock(product.inventory?.quantity ?? product.stock);
   }
 
   function isProduct(value) {
@@ -223,6 +227,16 @@ document.addEventListener("DOMContentLoaded", refreshNavigationBadges);
   function remember(product) {
     const idKey = productKey("id", product.id);
     const slugKey = productKey("slug", product.slug);
+    const previous = products.get(idKey) || products.get(slugKey);
+    if (previous) {
+      const merged = { ...previous, ...product };
+      // Les réponses partielles (favoris, promotions...) ne doivent pas
+      // écraser le stock consolidé avec le seul inventaire du parent.
+      if (product.stock_quantity == null && previous.stock_quantity != null) {
+        merged.stock_quantity = previous.stock_quantity;
+      }
+      product = merged;
+    }
     if (idKey) products.set(idKey, product);
     if (slugKey) products.set(slugKey, product);
   }
@@ -280,6 +294,7 @@ document.addEventListener("DOMContentLoaded", refreshNavigationBadges);
 
     const currentAction = card.querySelector(".btn-add-cart, .add-to-cart-btn");
     if (currentAction && !currentAction.classList.contains("nt-order-whatsapp")) {
+      card._ntAvailableAction = currentAction;
       currentAction.parentElement?.classList.remove("d-none", "d-xl-block");
       const whatsappAction = document.createElement(currentAction.tagName.toLowerCase());
       whatsappAction.className = "nt-order-whatsapp";
@@ -294,8 +309,17 @@ document.addEventListener("DOMContentLoaded", refreshNavigationBadges);
 
   function decorateCard(card) {
     const product = productFromCard(card);
-    if (!product || getStock(product) !== 0) return;
-    makeSoldOut(card, product);
+    if (!product) return;
+    if (getStock(product) === 0) {
+      makeSoldOut(card, product);
+      return;
+    }
+    if (!card.classList.contains("nt-product-sold-out")) return;
+    card.classList.remove("nt-product-sold-out", "nt-sold-stamp-host");
+    card.querySelectorAll(".nt-product-sold-stamp").forEach(stamp => stamp.remove());
+    card.querySelectorAll(".nt-sold-stamp-host").forEach(host => host.classList.remove("nt-sold-stamp-host"));
+    const action = card.querySelector(".nt-order-whatsapp");
+    if (action && card._ntAvailableAction) action.replaceWith(card._ntAvailableAction);
   }
 
   function scanCards(root = document) {
