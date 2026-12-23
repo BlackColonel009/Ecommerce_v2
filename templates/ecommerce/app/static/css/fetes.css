@@ -1,7 +1,62 @@
 [data-fete=christmas]{--wine:#a80822;--light:#ffe49b;--ornament:"❄"}
 [data-fete=newyear]{--wine:#302345;--light:#ffce60;--ornament:"✦"}
-.nt-fete{display:flex;align-items:center;justify-content:center;gap:1rem;padding:16px 4%;text-align:center;color:var(--light);background:radial-gradient(ellipse at top,var(--wine),#130f16 95%);border-bottom:2px solid var(--light);font:600 clamp(18px,2.4vw,32px)/1.2 Georgia,serif}
-.nt-fete:before,.nt-fete:after,[data-fete] h2:before{content:var(--ornament);color:#e7b046;margin-right:.35em}
+@font-face{font-family:"Great Vibes";src:url(/static/fonts/fetes/greatvibes.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Cinzel;src:url(/static/fonts/fetes/cinzel.ttf) format("truetype");font-weight:600;font-display:swap}
+[data-fete=christmas]{--decor:url(/static/img/nt-christmas-27.png)}
+[data-fete=newyear]{--decor:url(/static/img/nt-newyear-27.png);--wine:#44301b}
+.nt-fete{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:clamp(110px,10vw,156px);padding:18px min(22%,330px);text-align:center;
+ color:var(--light);background:radial-gradient(ellipse at 50% 110%,var(--wine),#100d10 85%);
+ border-block:1px solid #d8ab52;overflow-wrap:anywhere
+}
+.nt-fete strong{font:400 clamp(32px,3.35vw,58px)/1.25 "Great Vibes",Georgia,serif;color:#ffebba;text-shadow:0 2px 5px #35070b}
+[data-fete=newyear] .nt-fete strong{font:600 clamp(22px,2.35vw,42px)/1.25 Cinzel,Georgia,serif;letter-spacing:.04em}
+.nt-fete::before,.nt-fete::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:min(21%,310px);
+ background:var(--decor) left center/contain no-repeat;pointer-events:none
+}
+.nt-fete::after{left:auto;right:0;transform:scaleX(-1)}
+[data-fete=newyear] .nt-fete::after{content:"2027";background:none;transform:none;display:grid;place-items:center;font:600 clamp(36px,5vw,86px)/1 Cinzel,serif;color:#ffda85;text-shadow:0 0 24px #ffc04866}
+[data-fete=christmas]{--season-icon:url(/static/img/nt-sapin.svg);--season-tint:#fff6e9;--wire:#17513b;--accent:#c80824}
+[data-fete=newyear]{--season-icon:url(/static/img/nt-feu.svg);--season-tint:#fff8e2;--wire:#a26d1d;--accent:#281c30}
+[data-fete] .nt-section-heading>div:first-child{position:relative;padding-left:clamp(60px,6.5vw,100px);min-height:64px}
+[data-fete] .nt-section-heading>div:first-child:before{
+ content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:clamp(52px,5.8vw,90px);
+ aspect-ratio:120/106;background:var(--season-icon) center/contain no-repeat;pointer-events:none
+}
+[data-fete] .nt-section--soft,[data-fete] .nt-categories{
+ background:radial-gradient(ellipse at top left,var(--season-tint),transparent 55%),linear-gradient(115deg,#fff 60%,var(--season-tint))
+}
+[data-fete] .nt-brands{padding-bottom:clamp(76px,10vw,140px);background:var(--decor) left bottom/min(22vw,270px) auto no-repeat,var(--season-tint)}
+.nt-festoon{display:flex;height:58px;pointer-events:none;overflow:hidden;background:linear-gradient(var(--season-tint),transparent)}
+.nt-fete+.nt-festoon{background:#160f14;position:relative;z-index:2}
+.nt-festoon span{position:relative;flex:1;height:24px;border-bottom:3px solid var(--wire);border-radius:0 0 50% 50%}
+.nt-fete+.nt-festoon span{border-color:#ce9c44}
+.nt-festoon i{position:absolute;top:15px;left:12%;width:10px;height:10px;border-radius:50%;
+ background:radial-gradient(circle at 35% 28%,#fffde2,#ffbf23 48%,#98530d);box-shadow:0 0 10px #ffc542}
+.nt-festoon i:last-child{left:auto;right:12%}
+.nt-festoon i:nth-child(2){left:50%;top:29px;width:21px;height:21px;margin-left:-10px;
+ background:radial-gradient(circle at 33% 24%,white,transparent 20%),linear-gradient(145deg,var(--accent) 40%,#ffc752 41% 50%,var(--accent) 51%);
+ box-shadow:inset -3px -4px 6px #3006,0 3px 4px #37180026}
+.nt-festoon i:nth-child(2):before{content:"";position:absolute;bottom:100%;left:8px;width:5px;height:7px;background:#c79839}
+.nt-festoon span:nth-child(even){--accent:#e5931c}
+[data-fete=newyear] .nt-festoon i:nth-child(2){clip-path:polygon(50% 0,63% 35%,100% 38%,72% 61%,81% 100%,50% 78%,19% 100%,28% 61%,0 38%,37% 35%);border-radius:0;top:23px;background:linear-gradient(120deg,#ffec92,#bd7714 48%,#ffdc62 50%,#b77811)}
+@media(min-width:651px) and (max-width:1050px){.nt-festoon span:nth-child(n+9){display:none}}
+@media(max-width:650px){
+ .nt-festoon span:nth-child(n+6){display:none}
+ .nt-festoon{height:44px}
+ .nt-festoon span{transform:scaleY(.8);transform-origin:top}
+ [data-fete] .nt-section-heading>div:first-child{padding-left:0;min-height:0}
+ [data-fete] .nt-section-heading>div:first-child:before{position:static;display:inline-block;transform:none;width:38px;vertical-align:middle;margin-right:8px}
+ [data-fete] .nt-section-heading .nt-kicker{display:inline-block}
+ [data-fete] .nt-brands{background-size:140px auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-twinkle] .nt-festoon i:first-child,[data-twinkle] .nt-festoon i:last-child{animation:ntBulb 2.8s ease-in-out infinite alternate}
+ [data-twinkle] .nt-festoon span:nth-child(even) i:first-child,[data-twinkle] .nt-festoon span:nth-child(odd) i:last-child{animation-delay:-2.8s}
+}
+@keyframes ntBulb{from{opacity:.55}to{opacity:1}}
 .nt-fete small{font:600 14px/1.5 system-ui;color:white}
 [data-fete] .nt-hero{box-shadow:inset 0 0 90px var(--wine)}
 [data-fete] .nt-hero:after{content:"";position:absolute;inset:0 0 auto;height:24px;pointer-events:none;z-index:3;background:radial-gradient(circle at 10px 5px,var(--light) 3px,transparent 4px),radial-gradient(circle at 34px 9px,#ef3944 3px,transparent 4px);background-size:48px 24px;filter:drop-shadow(0 1px 5px #ffd263)}
@@ -11,5 +66,12 @@
 [data-fete=newyear] .nt-flakes{color:#edb436;text-shadow:0 0 6px #ffdb88}
 [data-fete=newyear] .nt-flakes i{animation-direction:reverse}
 @keyframes ntSnow{50%{transform:translate(26px,52vh) rotate(100deg)}100%{transform:translate(-10px,calc(100vh + 50px)) rotate(240deg)}}
-@media(max-width:650px){.nt-fete{flex-wrap:wrap;gap:5px}.nt-fete small{width:100%}.nt-fete:before,.nt-fete:after{display:none}}
+@media(max-width:650px){
+ .nt-fete{padding:12px 12px 12px 31%;gap:5px;min-height:100px}
+ .nt-fete::before{width:30%}
+ .nt-fete::after,[data-fete=newyear] .nt-fete::after{display:none}
+ .nt-fete strong{font-size:clamp(25px,7vw,34px)}
+ [data-fete=newyear] .nt-fete strong{font-size:19px}
+ .nt-fete small{font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){.nt-flakes{display:none}}

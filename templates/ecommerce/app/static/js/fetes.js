@@ -15,7 +15,8 @@
    const key=JSON.stringify([t,motion.matches,before]);
    if(active===key)return;
    active=key;
-   main.querySelectorAll('.nt-fete,.nt-flakes').forEach(el=>el.remove());
+   main.querySelectorAll('.nt-fete,.nt-flakes,.nt-festoon').forEach(el=>el.remove());
+   delete main.dataset.twinkle;
    delete main.dataset.fete;
    if(!t)return;
    main.dataset.fete=t.theme;
@@ -26,6 +27,20 @@
    msg.textContent=!snow && before && t.message==='Bonne et heureuse année 2027 !'?'Cap sur 2027 !':t.message;
    bar.append(msg);
    main.prepend(bar);
+   if(t.animations && !motion.matches) main.dataset.twinkle='on';
+   for(const selector of ['.nt-hero','.nt-deals','[aria-labelledby="accessories-title"]','.nt-brands']){
+     const section=main.querySelector(selector);
+     if(!section)continue;
+     const trim=document.createElement('div');
+     trim.className='nt-festoon';
+     trim.setAttribute('aria-hidden','true');
+     for(let i=0;i<12;i++){
+       const span=document.createElement('span');
+       span.innerHTML='<i></i><i></i><i></i>';
+       trim.append(span);
+     }
+     section.before(trim);
+   }
    if(!snow && before){
      const count=document.createElement('small');
      bar.append(count);
